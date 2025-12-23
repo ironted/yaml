@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: interview-ingress
+  namespace: default
+  annotations:
+    # 1. Tells the controller to create an ALB
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    
+    # 2. Routes directly to Pod IPs (EKS Best Practice)
+    alb.ingress.kubernetes.io/target-type: ip
+    
+    # 3. Tells the ALB where to check for app health
+    alb.ingress.kubernetes.io/healthcheck-path: /productpage
+    alb.ingress.kubernetes.io/healthcheck-port: '9080'
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: productpage-service
+                port:
+                  number: 80
